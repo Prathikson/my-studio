@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import { useState, lazy, Suspense } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 import Preloader from "./components/preloader/Preloader";
 import Layout from "./components/layout/Layout";
@@ -23,6 +23,9 @@ import Terms from "./pages/legal/Terms";
 import Privacy from "./pages/legal/Privacy";
 import CookieProviderWrapper from "./components/CookieConsent/CookieProviderWrapper";
 
+
+const AdminRoutes = lazy(() => import("./pages/admin/AdminRoutes"));
+
 export default function App() {
   const [loading, setLoading] = useState(() => {
     if (typeof window !== "undefined") {
@@ -31,16 +34,25 @@ export default function App() {
     }
     return true;
   });
+  const { pathname } = useLocation();
 
   const handlePreloaderComplete = () => {
     sessionStorage.setItem("hasVisited", "true");
     setLoading(false);
   };
 
+  if (pathname.startsWith("/admin")) {
+    return (
+      <Suspense fallback={null}>
+        <AdminRoutes />
+      </Suspense>
+    );
+  }
+
   if (loading) {
     return <Preloader onComplete={handlePreloaderComplete} />;
   }
-
+  
   return (
     <CookieProviderWrapper>
 
